@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NAV } from './content';
 
 @Component({
@@ -8,23 +9,35 @@ import { NAV } from './content';
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header>
-      <div class="topbar">IT Support &amp; Managed Services for businesses and financial institutions · India and international clients</div>
+      <div class="topbar"><span>Technology that keeps your business moving.</span><a routerLink="/contact">Contact us</a><span>India &amp; global delivery</span></div>
       <div class="bar">
-        <a class="logo" routerLink="/"><i>N</i>Nxt gen Innovation</a>
-        <nav>
-          @for (n of nav; track n.path) {
-            <a [routerLink]="n.path" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">{{ n.label }}</a>
-          }
+        <a class="logo" routerLink="/" aria-label="Nxt gen Innovation home"><i aria-hidden="true">N</i><span>Nxt gen <strong>Innovation</strong></span></a>
+        <button class="menu-toggle" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-controls="primary-navigation">{{ menuOpen ? 'Close menu' : 'Menu' }}</button>
+        <nav id="primary-navigation" aria-label="Main navigation" [class.menu-open]="menuOpen" (keydown.escape)="menuOpen = false; servicesOpen = false">
+          <a routerLink="/" (click)="menuOpen = false" routerLinkActive="on" [routerLinkActiveOptions]="{exact:true}">Home</a>
+          <div class="nav-services">
+            <button (click)="servicesOpen = !servicesOpen" [attr.aria-expanded]="servicesOpen" aria-controls="services-menu">What we do <span aria-hidden="true">⌄</span></button>
+            @if (servicesOpen) {
+              <div class="services-menu" id="services-menu">
+                @for (n of serviceNav; track n.path) {
+                  <a [routerLink]="n.path" (click)="servicesOpen = false; menuOpen = false">{{ n.label }}</a>
+                }
+              </div>
+            }
+          </div>
+          <a routerLink="/industries" routerLinkActive="on" (click)="menuOpen = false">Industries</a>
+          <a routerLink="/about" routerLinkActive="on" (click)="menuOpen = false">About us</a>
+          <a routerLink="/careers" routerLinkActive="on" (click)="menuOpen = false">Careers</a>
         </nav>
-        <a class="sign" routerLink="/contact">Get support</a>
+        <a class="sign" routerLink="/contact">Talk to an expert</a>
       </div>
     </header>
-    <main><router-outlet /></main>
+    <main id="main-content"><router-outlet /></main>
     <footer>
       <div class="fgrid">
         <div>
           <div class="fbrand">Nxt gen Innovation</div>
-          <p>Dependable, secure and cost-effective IT support that keeps technology operations reliable.</p>
+          <p>Operational confidence for the systems your business depends on.</p>
         </div>
         <div>
           <h4>Services</h4>
@@ -43,4 +56,15 @@ import { NAV } from './content';
 })
 export class AppComponent {
   nav = NAV;
+  serviceNav = NAV.filter(n => ['/banking','/finacle','/apps','/managed','/cloud'].includes(n.path));
+  menuOpen = false;
+  servicesOpen = false;
+  constructor() {
+    inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.menuOpen = false;
+        this.servicesOpen = false;
+      }
+    });
+  }
 }

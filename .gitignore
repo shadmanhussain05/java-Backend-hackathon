@@ -3,3 +3,7 @@ node_modules/
 dist/
 target/
 .angular/
+.m2/
+.vscode/
+frontend/coverage/
+frontend/out-tsc/

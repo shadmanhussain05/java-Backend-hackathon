@@ -10,7 +10,7 @@ import { AuthService } from '../core/auth.service';
   imports: [DatePipe],
   template: `
     <div class="pg">
-      <div class="phead"><h1>Enquiries</h1><p class="lead">Messages sent through the website contact form, newest first.</p></div>
+      <div class="phead"><span class="eyebrow">Internal workspace</span><h1>Enquiries</h1><p class="lead">Messages sent through the website contact form, newest first.</p></div>
       <p><button class="btn alt sm" (click)="logout()">Sign out</button></p>
       <div class="wrap">
         <table>

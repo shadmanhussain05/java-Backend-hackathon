@@ -9,7 +9,7 @@ import { AuthService } from '../core/auth.service';
   imports: [ReactiveFormsModule],
   template: `
     <div class="pg">
-      <div class="phead"><h1>Staff login</h1></div>
+      <div class="phead"><span class="eyebrow">Internal workspace</span><h1>Staff login</h1><p class="lead">Access the enquiry workspace for Nxt gen Innovation.</p></div>
       <div class="card" style="max-width:420px;margin-top:18px">
         <form [formGroup]="form" (ngSubmit)="submit()">
           <label for="u">Username</label>

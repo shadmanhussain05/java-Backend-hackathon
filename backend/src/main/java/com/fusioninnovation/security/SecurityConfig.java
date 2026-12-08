@@ -3,6 +3,7 @@ package com.fusioninnovation.security;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -25,7 +26,7 @@ public class SecurityConfig {
     @Bean PasswordEncoder passwordEncoder() { return new BCryptPasswordEncoder(12); }
 
     @Bean
-    SecurityFilterChain chain(HttpSecurity http, JwtService jwt, CorsConfigurationSource cors) throws Exception {
+    SecurityFilterChain chain(HttpSecurity http, JwtService jwt, @Qualifier("corsSource") CorsConfigurationSource cors) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)                       // stateless API, no cookies: the token travels in a header
             .cors(c -> c.configurationSource(cors))

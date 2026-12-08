@@ -7,9 +7,10 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <div class="band">
-      <h2>Need dependable IT support?</h2>
-      <p>Tell us about your applications, servers and users, and we will propose a support scope that fits.</p>
-      <a class="btn" routerLink="/contact">Contact us</a>
+      <span class="tag">Let's make operations easier</span>
+      <h2>Bring us the hard part of your technology estate.</h2>
+      <p>Tell us about your applications, servers and users. We will shape a support scope that fits your priorities, controls and growth plans.</p>
+      <a class="btn" routerLink="/contact">Talk to our team</a>
     </div>`
 })
 export class CtaComponent {}

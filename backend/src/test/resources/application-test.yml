@@ -1,0 +1,8 @@
+# Loaded explicitly instead of production configuration. No environment or database inputs.
+app:
+  jwt-secret: test-only-secret-012345678901234567890123456789
+  cors-origins: https://client.example
+spring:
+  sql:
+    init:
+      mode: never
