@@ -20,29 +20,30 @@ import { SERVICES } from '../content';
           @if (status() === 'sent') {
             <span class="eyebrow">Message received</span>
             <h3>Thank you for reaching out.</h3>
-            <p class="ok">Your enquiry has been received. Our team will review the details and get back to you.</p>
+            <p class="ok" role="status">Your enquiry has been received. Our team will review the details and get back to you.</p>
           } @else {
             <span class="eyebrow">Tell us a little more</span>
             <h3>What can we help you run better?</h3>
             <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
               <label for="name">Your name</label>
-              <input id="name" formControlName="name" autocomplete="name" maxlength="100">
-              @if (bad('name')) { <p class="err">Enter your name.</p> }
+              <input id="name" formControlName="name" autocomplete="name" maxlength="100" required [attr.aria-invalid]="bad('name')" [attr.aria-describedby]="bad('name') ? 'name-error' : null">
+              @if (bad('name')) { <p class="err" id="name-error">Enter your name.</p> }
               <label for="email">Work email</label>
-              <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="150">
-              @if (bad('email')) { <p class="err">Enter a valid email address.</p> }
+              <input id="email" type="email" formControlName="email" autocomplete="email" maxlength="150" required [attr.aria-invalid]="bad('email')" [attr.aria-describedby]="bad('email') ? 'email-error' : null">
+              @if (bad('email')) { <p class="err" id="email-error">Enter a valid email address.</p> }
               <label for="service">What do you need?</label>
               <select id="service" formControlName="service">
                 @for (s of services; track s) { <option>{{ s }}</option> }
               </select>
               <label for="message">How can we help?</label>
-              <textarea id="message" rows="5" formControlName="message" maxlength="2000"></textarea>
-              @if (bad('message')) { <p class="err">Write at least a few words (up to 2,000 characters).</p> }
+              <textarea id="message" rows="5" formControlName="message" maxlength="2000" required [attr.aria-invalid]="bad('message')" [attr.aria-describedby]="bad('message') ? 'message-hint message-error' : 'message-hint'"></textarea>
+              <p class="form-hint" id="message-hint">Please do not include passwords, account numbers or confidential customer information.</p>
+              @if (bad('message')) { <p class="err" id="message-error">Write at least a few words (up to 2,000 characters).</p> }
               <input class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" formControlName="website">
               <button class="btn" type="submit" [disabled]="status() === 'sending'">
                 {{ status() === 'sending' ? 'Sending...' : 'Send enquiry' }}
               </button>
-              @if (status() === 'error') { <p class="err">{{ error() }}</p> }
+              @if (status() === 'error') { <p class="err" role="alert">{{ error() }}</p> }
             </form>
           }
         </div>

@@ -32,6 +32,7 @@ describe('Site navigation regression tests', () => {
 
   for (const [path, heading] of [
     ['/banking', 'Banking Technology Services'], ['/finacle', 'Finacle Implementation & Support'],
+    ['/apps', 'Enterprise Application Support'],
     ['/managed', 'Managed IT & Operating System Support'], ['/cloud', 'Cloud, Database & Middleware Services'],
     ['/about', 'About Us'], ['/industries', 'Industries We Serve'], ['/careers', 'Careers'],
     ['/contact', "Let's make your technology estate easier to run."]

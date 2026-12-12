@@ -1,4 +1,4 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CORE, STEPS, WHY } from '../content';
 import { CtaComponent } from './cta.component';
@@ -15,8 +15,11 @@ import { CtaComponent } from './cta.component';
         <a class="btn hero-secondary" href="#capabilities">Explore our services</a></div>
         <div class="hero-footnote"><span>Built for business continuity</span><span>Designed around your operations</span></div>
       </div>
-      <div class="enterprise-art" aria-hidden="true">
-        <svg viewBox="0 0 640 620" fill="none">
+      <div class="enterprise-art" role="region" aria-roledescription="carousel" aria-label="Our technology expertise" (mouseenter)="hovered = true" (mouseleave)="hovered = false" (focusin)="paused = true">
+        @for (slide of slides; track $index) {
+        <div class="art-slide" [class.active]="activeSlide === $index" [attr.aria-hidden]="activeSlide !== $index" role="group" aria-roledescription="slide" [attr.aria-label]="($index + 1) + ' of 4: ' + slide.title">
+        @if ($index === 0) {
+        <svg viewBox="0 0 640 620" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="glass" x1="100" y1="0" x2="500" y2="550" gradientUnits="userSpaceOnUse"><stop stop-color="#91dfff" stop-opacity=".75"/><stop offset=".48" stop-color="#1978ee" stop-opacity=".3"/><stop offset="1" stop-color="#062851" stop-opacity=".6"/></linearGradient>
             <linearGradient id="edge" x1="0" y1="0" x2="600" y2="600"><stop stop-color="#c5f0ff"/><stop offset="1" stop-color="#1177ff"/></linearGradient>
@@ -41,8 +44,41 @@ import { CtaComponent } from './cta.component';
           <path d="M130 473V510L270 590L335 553V510M520 468V510L410 574" stroke="#5dbfff" stroke-width="2"/>
           <g fill="#a6e8ff"><circle cx="130" cy="510" r="4"/><circle cx="335" cy="553" r="4"/><circle cx="520" cy="510" r="4"/></g>
         </svg>
-        <div class="art-label">THE CONNECTED ENTERPRISE <span>01 / 04</span></div>
-        <div class="art-caption"><span>FROM FOUNDATION TO FORWARD</span><strong>Complex technology.<br>One connected partner.</strong></div>
+        } @else {
+        <svg viewBox="0 0 640 620" fill="none" aria-hidden="true">
+          <g stroke="#80cfff" stroke-width="2" fill="#1568a5" fill-opacity=".24">
+          @switch ($index) {
+            @case (1) {
+              <path d="M150 195 320 100 490 195Z"/><path d="M145 210H495M145 390H495M125 410H515M110 430H530"/>
+              @for (x of [175,255,335,415]; track x) { <rect [attr.x]="x" y="230" width="50" height="140" rx="3"/> }
+              <circle cx="320" cy="162" r="22"/><path d="M320 145V179M309 153H327L313 171H331"/>
+              <path d="M90 310H130M510 310H550M320 450V475" stroke-dasharray="5 6"/>
+            }
+            @case (2) {
+              <rect x="130" y="130" width="380" height="260" rx="14"/><path d="M130 175H510M260 390V430H380V390M220 430H420"/>
+              <circle cx="153" cy="152" r="4"/><circle cx="171" cy="152" r="4"/><circle cx="189" cy="152" r="4"/>
+              <rect x="160" y="205" width="105" height="150" rx="6"/><rect x="290" y="205" width="185" height="60" rx="6"/>
+              <path d="m290 330 45-35 40 20 45-35 55 15" stroke-width="4"/><path d="M180 235H240M180 260H230M180 285H240"/>
+            }
+            @case (3) {
+              <path d="M220 265H440C515 265 520 170 455 160 435 80 325 75 290 145 220 110 165 175 190 225 145 230 155 265 220 265Z"/>
+              <path d="M320 265V320M190 350V320H450V350" stroke-dasharray="7 7"/>
+              @for (x of [140,270,400]; track x) { <rect [attr.x]="x" y="350" width="100" height="90" rx="8"/><path [attr.d]="'M'+(x+15)+' 375h70m-70 20h70m-70 20h40'"/> }
+            }
+          }
+          </g>
+        </svg>
+        }
+        <div class="art-label">{{slide.title}} <span>0{{ $index + 1 }} / 04</span></div>
+        <div class="art-caption"><span>{{slide.kicker}}</span><strong>{{slide.line1}}<br>{{slide.line2}}</strong></div>
+        </div>
+        }
+        <div class="carousel-controls">
+          <button type="button" aria-label="Previous slide" (click)="goTo(activeSlide - 1)">&#8592;</button>
+          <div class="slide-dots">@for (slide of slides; track $index) {<button type="button" [class.selected]="activeSlide === $index" [attr.aria-label]="'Show slide ' + ($index + 1) + ': ' + slide.title" [attr.aria-current]="activeSlide === $index ? 'true' : null" (click)="goTo($index)"><span></span></button>}</div>
+          <button type="button" aria-label="Next slide" (click)="goTo(activeSlide + 1)">&#8594;</button>
+          <button type="button" [attr.aria-label]="paused ? 'Play slideshow' : 'Pause slideshow'" (click)="paused = !paused">{{paused ? 'Play' : 'Pause'}}</button>
+        </div>
       </div>
     </div>
     <div class="expertise-strip"><span>ONE PARTNER.<br>CONNECTED EXPERTISE.</span><div><a routerLink="/banking">Banking technology</a><a routerLink="/apps">Enterprise applications</a><a routerLink="/cloud">Cloud &amp; infrastructure</a><a routerLink="/managed">Managed IT services</a></div></div>
@@ -71,9 +107,41 @@ import { CtaComponent } from './cta.component';
     </section>
     <section><span class="eyebrow">How we work</span><h2>Clarity at every step.</h2><p class="lead">From the first report to a documented resolution, a structured approach to service delivery.</p><div class="steps">@for (s of steps; track s.h; let i = $index) {<div class="step"><span class="n">{{i + 1}}</span><h3>{{s.h}}</h3><p>{{s.p}}</p></div>}</div></section>
     <section class="careers-banner"><div><span class="eyebrow">Grow with us</span><h2>Good technology starts<br>with thoughtful people.</h2></div><a class="btn alt" routerLink="/careers">Explore careers</a></section>
-    <app-cta />`
+    <app-cta />`,
+  styles: [`
+    .art-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(20px);transition:opacity .6s ease,transform .6s ease,visibility .6s;pointer-events:none}
+    .art-slide.active{opacity:1;visibility:visible;transform:translateX(0)}
+    .art-slide .art-caption{bottom:82px}.art-slide svg{height:80%;top:0}
+    .carousel-controls{position:absolute;bottom:20px;left:28px;right:28px;display:flex;align-items:center;gap:8px}
+    .carousel-controls button{display:grid;place-items:center;min-width:36px;height:36px;padding:0 10px;border:1px solid #ffffff40;background:#102b35;color:#e3f5ff;font:12px "Segoe UI",sans-serif;cursor:pointer;border-radius:4px}
+    .carousel-controls button:hover{background:#24536a}.carousel-controls button:focus-visible{outline:2px solid #a6e8ff;outline-offset:3px}
+    .slide-dots{display:flex;gap:2px;margin-right:auto}.slide-dots button{border:0;background:transparent;min-width:28px;padding:0 7px}.slide-dots span{width:6px;height:6px;border-radius:50%;background:#77949f}.slide-dots .selected span{background:#fff;box-shadow:0 0 0 3px #ffffff25}
+    @media(prefers-reduced-motion:reduce){.art-slide{transition:none;transform:none}}
+    @media(max-width:650px){.art-slide .art-caption{bottom:76px}.art-slide .art-caption strong{font-size:22px}.carousel-controls{left:20px;right:20px;bottom:16px}}
+  `]
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit, OnDestroy {
+  activeSlide = 0;
+  paused = false;
+  hovered = false;
+  private timer?: ReturnType<typeof setInterval>;
+  slides = [
+    {title:'THE CONNECTED ENTERPRISE', kicker:'FROM FOUNDATION TO FORWARD', line1:'Complex technology.', line2:'One connected partner.'},
+    {title:'BANKING TECHNOLOGY', kicker:'SUPPORT FOR CRITICAL OPERATIONS', line1:'Every transaction matters.', line2:'Every detail counts.'},
+    {title:'ENTERPRISE APPLICATIONS', kicker:'KEEP YOUR BUSINESS MOVING', line1:'Reliable applications.', line2:'Confident operations.'},
+    {title:'CLOUD & INFRASTRUCTURE', kicker:'A CONNECTED FOUNDATION', line1:'Stronger infrastructure.', line2:'Ready for what comes next.'}
+  ];
+  ngOnInit() {
+    this.paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.timer = setInterval(() => {
+      if (!this.paused && !this.hovered && !document.hidden) this.activeSlide = (this.activeSlide + 1) % this.slides.length;
+    }, 5000);
+  }
+  ngOnDestroy() { clearInterval(this.timer); }
+  goTo(index: number) {
+    this.paused = true;
+    this.activeSlide = (index + this.slides.length) % this.slides.length;
+  }
   steps = STEPS; why = WHY; q = signal('');
   filtered = computed(() => CORE.filter(c => (c.h + ' ' + c.p).toLowerCase().includes(this.q().trim().toLowerCase())));
   practices = [

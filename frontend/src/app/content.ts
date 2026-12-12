@@ -53,7 +53,7 @@ export const PAGES: Page[] = [
       { h: 'Release & migration support', p: 'Release validation, data validation, reconciliation and migration testing support.' }
     ],
     note: 'Finacle is proprietary software. Nxt gen Innovation works with the client’s licence holder or authorized partner, with written permission for access, customization and production changes.' },
-  { slug: 'apps', title: 'Enterprise Application Development',
+  { slug: 'apps', title: 'Enterprise Application Support',
     lead: 'Keeping the enterprise applications you already run stable, supported and well documented.',
     cards: [
       { h: 'Production support', p: 'L1, L2 and L3 support within contracted capability.' },
@@ -94,7 +94,7 @@ export const PAGES: Page[] = [
       { h: 'Application support specialist', p: 'Banking and enterprise application support.' },
       { h: 'Database & infrastructure engineer', p: 'DBA, middleware and network operations.' }
     ],
-    note: 'Interested? Send your details through the Contact Us page and choose “Careers”.' }
+    note: 'These are career areas, not confirmed current vacancies. To express interest, use Contact Us and choose “Careers”. Our team will confirm available opportunities.' }
 ];
 
 export const STEPS: Card[] = [

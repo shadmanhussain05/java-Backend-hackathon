@@ -2,12 +2,14 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NAV } from './content';
+import { ChatComponent } from './chat/chat.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ChatComponent],
   template: `
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header>
       <div class="topbar"><span>Technology that keeps your business moving.</span><a routerLink="/contact">Contact us</a><span>India &amp; global delivery</span></div>
       <div class="bar">
@@ -28,11 +30,12 @@ import { NAV } from './content';
           <a routerLink="/industries" routerLinkActive="on" (click)="menuOpen = false">Industries</a>
           <a routerLink="/about" routerLinkActive="on" (click)="menuOpen = false">About us</a>
           <a routerLink="/careers" routerLinkActive="on" (click)="menuOpen = false">Careers</a>
+          <a class="mobile-contact" routerLink="/contact" routerLinkActive="on" (click)="menuOpen = false">Contact us</a>
         </nav>
         <a class="sign" routerLink="/contact">Talk to an expert</a>
       </div>
     </header>
-    <main id="main-content"><router-outlet /></main>
+    <main id="main-content" tabindex="-1"><router-outlet /></main>
     <footer>
       <div class="fgrid">
         <div>
@@ -42,6 +45,7 @@ import { NAV } from './content';
         <div>
           <h4>Services</h4>
           <a routerLink="/banking">Banking Technology</a><a routerLink="/finacle">Finacle Support</a>
+          <a routerLink="/apps">Enterprise Applications</a>
           <a routerLink="/managed">Managed IT &amp; OS</a><a routerLink="/cloud">Cloud, DB &amp; Middleware</a>
         </div>
         <div>
@@ -52,6 +56,7 @@ import { NAV } from './content';
       </div>
       <div class="fbase"><span>© 2026 Nxt gen Innovation. All rights reserved.</span><a routerLink="/admin">Staff login</a></div>
     </footer>
+    <app-chat />
   `
 })
 export class AppComponent {
