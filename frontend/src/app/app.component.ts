@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NAV } from './content';
 import { ChatComponent } from './chat/chat.component';
+import { ThemeService } from './core/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -11,7 +12,19 @@ import { ChatComponent } from './chat/chat.component';
   template: `
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header>
-      <div class="topbar"><span>Technology that keeps your business moving.</span><a routerLink="/contact">Contact us</a><span>India &amp; global delivery</span></div>
+      <div class="topbar"><span>Technology that keeps your business moving.</span><a routerLink="/contact">Contact us</a><span class="delivery-label">India &amp; global delivery</span>
+        <div class="theme-switch" role="group" aria-label="Website appearance">
+          <button class="dark-toggle" type="button" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'" [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'" (click)="theme.toggleDark()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              @if (theme.isDark()) {
+                <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+              } @else {
+                <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+              }
+            </svg>
+          </button>
+        </div>
+      </div>
       <div class="bar">
         <a class="logo" routerLink="/" aria-label="Nxt gen Innovation home"><i aria-hidden="true">N</i><span>Nxt gen <strong>Innovation</strong></span></a>
         <button class="menu-toggle" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-controls="primary-navigation">{{ menuOpen ? 'Close menu' : 'Menu' }}</button>
@@ -60,6 +73,7 @@ import { ChatComponent } from './chat/chat.component';
   `
 })
 export class AppComponent {
+  readonly theme = inject(ThemeService);
   nav = NAV;
   serviceNav = NAV.filter(n => ['/banking','/finacle','/apps','/managed','/cloud'].includes(n.path));
   menuOpen = false;
