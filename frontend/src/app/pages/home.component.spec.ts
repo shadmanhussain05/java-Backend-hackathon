@@ -5,6 +5,18 @@ import { HomeComponent } from './home.component';
 describe('Home carousel', () => {
   beforeEach(() => TestBed.configureTestingModule({imports: [HomeComponent], providers: [provideRouter([])]}));
 
+  it('presents concise services, industry links and a project enquiry action', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('.practice').length).toBe(4);
+    expect(root.querySelectorAll('.audience-card').length).toBe(4);
+    expect(root.querySelectorAll('.engagement-steps li').length).toBe(3);
+    expect(root.querySelector('.project-cta a')?.getAttribute('href')).toBe('/contact');
+    expect(root.querySelector('.audience-section')?.textContent).toContain('types of organizations');
+    fixture.destroy();
+  });
+
   it('renders four slides and supports next, previous and dot navigation', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();

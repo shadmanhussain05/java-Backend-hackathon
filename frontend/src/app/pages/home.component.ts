@@ -1,17 +1,16 @@
 import { Component, computed, signal, OnInit, OnDestroy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CORE, STEPS, WHY } from '../content';
-import { CtaComponent } from './cta.component';
+import { CORE } from '../content';
 
 @Component({
-  selector: 'app-home', standalone: true, imports: [RouterLink, CtaComponent],
+  selector: 'app-home', standalone: true, imports: [RouterLink],
   template: `
     <div class="editorial-hero">
       <div class="hero-copy">
         <span class="eyebrow">IT SERVICES &amp; TECHNOLOGY OPERATIONS</span>
-        <h1>Your business.<br>Always moving.<br><em>Always forward.</em></h1>
-        <p>Keep your business moving with dependable application support, managed infrastructure and banking technology expertise.</p>
-        <div class="hero-actions"><a class="btn" routerLink="/contact">Connect with our team</a>
+        <h1>Reliable IT.<br><em>Business moving.</em></h1>
+        <p>Application, banking and infrastructure support that helps your team focus on business—not IT issues.</p>
+        <div class="hero-actions"><a class="btn" routerLink="/contact">Discuss your project</a>
         <a class="btn hero-secondary" href="#capabilities">Explore our services</a></div>
         <div class="hero-footnote"><span>Built for business continuity</span><span>Designed around your operations</span></div>
       </div>
@@ -81,13 +80,8 @@ import { CtaComponent } from './cta.component';
         </div>
       </div>
     </div>
-    <div class="expertise-strip"><span>ONE PARTNER.<br>CONNECTED EXPERTISE.</span><div><a routerLink="/banking">Banking technology</a><a routerLink="/apps">Enterprise applications</a><a routerLink="/cloud">Cloud &amp; infrastructure</a><a routerLink="/managed">Managed IT services</a></div></div>
-    <section class="statement">
-      <span class="eyebrow">YOUR TECHNOLOGY PARTNER</span>
-      <div><h2>Resilient operations.<br><span>A stronger foundation for growth.</span></h2><p>Technology is at the heart of your business. We bring the technical depth, service discipline and personal accountability to help you keep it running reliably.</p><a class="text-link" routerLink="/about">Discover Nxt gen Innovation</a></div>
-    </section>
     <section id="capabilities">
-      <div class="sh"><div><span class="eyebrow">What we do</span><h2>Deep expertise.<br>Connected services.</h2></div><p class="lead">A focused support partner for your applications, infrastructure and people.</p></div>
+      <div class="sh"><div><span class="eyebrow">What we do</span><h2>The support your business needs.</h2></div><p class="lead">Find the right expertise for your systems and your people.</p></div>
       <div class="practice-grid">
         @for (p of practices; track p.path) {
           <a class="practice" [routerLink]="p.path"><div class="service-number">0{{ $index + 1 }} <span aria-hidden="true">↗</span></div><div class="practice-body"><h3>{{p.title}}</h3><p>{{p.description}}</p><span class="text-link">Explore service <span aria-hidden="true">→</span></span></div></a>
@@ -98,17 +92,31 @@ import { CtaComponent } from './cta.component';
         <div class="grid">@for (c of filtered(); track c.h) {<div class="card"><h3>{{c.h}}</h3><p>{{c.p}}</p></div>} @empty {<p>No matching services. <a routerLink="/contact">Talk to us</a>.</p>}</div>
       </details>
     </section>
-    <section class="industry-feature">
-      <div><span class="eyebrow">Banking &amp; financial services</span><h2>For systems where<br>every detail matters.</h2><p>Core banking, Finacle, interfaces and production environments. Support shaped around your processes, access controls and business priorities.</p><a class="btn" routerLink="/banking">Explore banking support</a></div>
-      <div class="industry-stack"><div><span>APPLICATION LAYER</span><h3>Core banking &amp; Finacle</h3></div><div><span>OPERATIONS LAYER</span><h3>Monitoring &amp; incident response</h3></div><div><span>FOUNDATION LAYER</span><h3>Infrastructure &amp; databases</h3></div></div>
+    <section class="audience-section" aria-labelledby="audience-heading">
+      <div class="sh"><div><span class="eyebrow">Built for your industry</span><h2 id="audience-heading">Your challenges. Relevant expertise.</h2></div><a class="text-link" routerLink="/industries">Explore industries <span aria-hidden="true">↗</span></a></div>
+      <p class="lead">Services designed for these types of organizations.</p>
+      <div class="audience-grid">
+        @for (audience of audiences; track audience.title) {
+          <a class="audience-card" [routerLink]="audience.path"><span class="audience-icon" aria-hidden="true">{{audience.symbol}}</span><h3>{{audience.title}}</h3><p>{{audience.need}}</p><span class="text-link">{{audience.link}} <span aria-hidden="true">→</span></span></a>
+        }
+      </div>
     </section>
-    <section><div class="sh"><div><span class="eyebrow">Our commitment</span><h2>Technical depth.<br>A personal approach.</h2></div><a class="text-link" routerLink="/about">How we partner with you</a></div>
-      <div class="values-grid">@for (w of why; track w.h) {<article><h3>{{w.h}}</h3><p>{{w.p}}</p></article>}</div>
+    <section class="engagement-section" aria-labelledby="engagement-heading">
+      <div><span class="eyebrow">A clear way to get started</span><h2 id="engagement-heading">From your requirements<br>to the right support.</h2><p class="lead">Start with one service or discuss a broader managed IT scope.</p><a class="text-link" routerLink="/about">Meet your technology partner →</a></div>
+      <ol class="engagement-steps">
+        <li><h3>Share your priorities</h3><p>Tell us about your systems, users and the challenges you want to solve.</p></li>
+        <li><h3>Agree the scope</h3><p>Define responsibilities, service levels and access approvals before work begins.</p></li>
+        <li><h3>Keep progress visible</h3><p>Plan onboarding, escalation paths and service reporting together.</p></li>
+      </ol>
     </section>
-    <section><span class="eyebrow">How we work</span><h2>Clarity at every step.</h2><p class="lead">From the first report to a documented resolution, a structured approach to service delivery.</p><div class="steps">@for (s of steps; track s.h; let i = $index) {<div class="step"><span class="n">{{i + 1}}</span><h3>{{s.h}}</h3><p>{{s.p}}</p></div>}</div></section>
-    <section class="careers-banner"><div><span class="eyebrow">Grow with us</span><h2>Good technology starts<br>with thoughtful people.</h2></div><a class="btn alt" routerLink="/careers">Explore careers</a></section>
-    <app-cta />`,
+    <section class="project-cta"><div><span class="eyebrow">Let's talk about your next step</span><h2>What would you like<br>your IT to do better?</h2><p>Share your requirements. Let's explore a support scope that fits.</p></div><a class="btn" routerLink="/contact">Discuss your project <span aria-hidden="true">↗</span></a></section>`,
   styles: [`
+    section{margin-top:64px}.editorial-hero{padding:40px 0;gap:40px}.enterprise-art{height:480px}#capabilities{margin-top:24px}.practice{padding:24px}.service-number{margin-bottom:26px}.practice h3{font-size:23px}.practice p{margin-bottom:20px}.sh h2{font-size:clamp(28px,3vw,40px)}
+    .audience-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}.audience-card{display:flex;flex-direction:column;padding:24px;border:1px solid var(--line);text-decoration:none;background:var(--surface-soft)}.audience-card:hover{border-color:var(--blue)}.audience-icon{color:var(--blue);font-size:26px;margin-bottom:14px}.audience-card h3{font-size:20px;letter-spacing:-.02em}.audience-card p{color:var(--muted);font-size:14px;line-height:1.7}.audience-card .text-link{margin-top:auto;font-size:12px}
+    .engagement-section{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding-top:48px;border-top:1px solid var(--line)}.engagement-section h2{font-size:clamp(28px,3vw,40px)}.engagement-steps{list-style:none;counter-reset:engagement;padding:0;margin:0}.engagement-steps li{position:relative;counter-increment:engagement;padding:0 0 20px 48px}.engagement-steps li::before{content:'0' counter(engagement);position:absolute;left:0;top:0;color:var(--blue);font-size:13px;font-weight:600}.engagement-steps h3{font-size:19px;letter-spacing:-.02em;margin:0 0 8px}.engagement-steps p{font-size:14px;color:var(--muted);margin:0}
+    .project-cta{display:flex;align-items:center;justify-content:space-between;gap:32px;background:var(--surface-soft);padding:40px}.project-cta h2{font-size:clamp(28px,3vw,40px);margin-bottom:16px}.project-cta p{color:var(--muted);margin:0}.project-cta .btn{flex-shrink:0}.project-cta .eyebrow{margin-bottom:18px}
+    @media(max-width:900px){.audience-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.engagement-section{gap:28px}}
+    @media(max-width:650px){section{margin-top:44px}.editorial-hero{padding:24px 0;gap:24px}.enterprise-art{height:400px}.audience-grid{grid-template-columns:1fr}.engagement-section{grid-template-columns:1fr;padding-top:28px}.project-cta{padding:28px;align-items:flex-start;flex-direction:column}}
     .art-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transform:translateX(20px);transition:opacity .6s ease,transform .6s ease,visibility .6s;pointer-events:none}
     .art-slide.active{opacity:1;visibility:visible;transform:translateX(0)}
     .art-slide .art-caption{bottom:82px}.art-slide svg{height:80%;top:0}
@@ -142,7 +150,13 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.paused = true;
     this.activeSlide = (index + this.slides.length) % this.slides.length;
   }
-  steps = STEPS; why = WHY; q = signal('');
+  audiences = [
+    {title:'Banks & financial institutions',symbol:'◎',need:'Core banking, Finacle and operational support for business-critical systems.',path:'/banking',link:'Banking expertise'},
+    {title:'Fintech & digital businesses',symbol:'↗',need:'Application monitoring, release coordination and integration troubleshooting.',path:'/apps',link:'Application support'},
+    {title:'Enterprises & IT teams',symbol:'▦',need:'Database, middleware and infrastructure support alongside your internal team.',path:'/cloud',link:'Infrastructure services'},
+    {title:'Growing businesses',symbol:'◇',need:'Practical help with employee devices, servers and everyday IT requests.',path:'/managed',link:'Managed IT services'}
+  ];
+  q = signal('');
   filtered = computed(() => CORE.filter(c => (c.h + ' ' + c.p).toLowerCase().includes(this.q().trim().toLowerCase())));
   practices = [
     {path:'/banking',symbol:'◎',title:'Banking technology',description:'Operational support for core banking, digital channels and financial applications.'},
