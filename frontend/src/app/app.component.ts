@@ -12,7 +12,8 @@ import { ThemeService } from './core/theme.service';
   template: `
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header>
-      <div class="topbar"><span>Technology that keeps your business moving.</span><a routerLink="/contact">Contact us</a><span class="delivery-label">India &amp; global delivery</span>
+      <div class="bar corporate-header">
+        <a class="logo" routerLink="/" aria-label="Nxt gen Innovation home"><i aria-hidden="true">N</i><span>Nxt gen <strong>Innovation</strong></span></a>
         <div class="theme-switch" role="group" aria-label="Website appearance">
           <button class="dark-toggle" type="button" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'" [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'" (click)="theme.toggleDark()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -24,14 +25,11 @@ import { ThemeService } from './core/theme.service';
             </svg>
           </button>
         </div>
-      </div>
-      <div class="bar">
-        <a class="logo" routerLink="/" aria-label="Nxt gen Innovation home"><i aria-hidden="true">N</i><span>Nxt gen <strong>Innovation</strong></span></a>
         <button class="menu-toggle" (click)="menuOpen = !menuOpen" [attr.aria-expanded]="menuOpen" aria-controls="primary-navigation">{{ menuOpen ? 'Close menu' : 'Menu' }}</button>
         <nav id="primary-navigation" aria-label="Main navigation" [class.menu-open]="menuOpen" (keydown.escape)="menuOpen = false; servicesOpen = false">
           <a routerLink="/" (click)="menuOpen = false" routerLinkActive="on" [routerLinkActiveOptions]="{exact:true}">Home</a>
           <div class="nav-services">
-            <button (click)="servicesOpen = !servicesOpen" [attr.aria-expanded]="servicesOpen" aria-controls="services-menu">What we do <span aria-hidden="true">⌄</span></button>
+            <button (click)="servicesOpen = !servicesOpen" [attr.aria-expanded]="servicesOpen" aria-controls="services-menu">Services <span aria-hidden="true">⌄</span></button>
             @if (servicesOpen) {
               <div class="services-menu" id="services-menu">
                 @for (n of serviceNav; track n.path) {
@@ -45,7 +43,7 @@ import { ThemeService } from './core/theme.service';
           <a routerLink="/careers" routerLinkActive="on" (click)="menuOpen = false">Careers</a>
           <a class="mobile-contact" routerLink="/contact" routerLinkActive="on" (click)="menuOpen = false">Contact us</a>
         </nav>
-        <a class="sign" routerLink="/contact">Talk to an expert</a>
+        <a class="sign" routerLink="/contact">Contact us <span aria-hidden="true">↗</span></a>
       </div>
     </header>
     <main id="main-content" tabindex="-1"><router-outlet /></main>
@@ -59,12 +57,14 @@ import { ThemeService } from './core/theme.service';
           <h4>Services</h4>
           <a routerLink="/banking">Banking Technology</a><a routerLink="/finacle">Finacle Support</a>
           <a routerLink="/apps">Enterprise Applications</a>
+          <a routerLink="/engagements">Engagement examples</a>
           <a routerLink="/managed">Managed IT &amp; OS</a><a routerLink="/cloud">Cloud, DB &amp; Middleware</a>
         </div>
         <div>
           <h4>Company</h4>
           <a routerLink="/about">About Us</a><a routerLink="/industries">Industries</a>
           <a routerLink="/careers">Careers</a><a routerLink="/contact">Contact Us</a>
+          <a routerLink="/contact" [queryParams]="{kind:'SUPPORT'}">Existing-customer support</a>
         </div>
       </div>
       <div class="fbase"><span>© 2026 Nxt gen Innovation. All rights reserved.</span><a routerLink="/admin">Staff login</a></div>

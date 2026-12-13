@@ -50,7 +50,7 @@ public class SecurityConfig {
     CorsConfigurationSource corsSource(@Value("${app.cors-origins}") String origins) {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(Arrays.stream(origins.split(",")).map(String::trim).toList());   // only your own site
-        c.setAllowedMethods(List.of("GET", "POST", "DELETE"));
+        c.setAllowedMethods(List.of("GET", "POST", "PATCH", "DELETE"));
         c.setAllowedHeaders(List.of("Content-Type", "Authorization"));
         UrlBasedCorsConfigurationSource s = new UrlBasedCorsConfigurationSource();
         s.registerCorsConfiguration("/api/**", c);

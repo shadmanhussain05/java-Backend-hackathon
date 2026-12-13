@@ -13,3 +13,13 @@ CREATE TABLE IF NOT EXISTS admin_users (
   username      VARCHAR(60)  NOT NULL UNIQUE,
   password_hash VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS enquiry_workflow (
+  enquiry_id BIGINT PRIMARY KEY,
+  kind VARCHAR(16) NOT NULL DEFAULT 'SALES',
+  status VARCHAR(16) NOT NULL DEFAULT 'NEW',
+  follow_up_at TIMESTAMP(6) NULL,
+  notes VARCHAR(5000) NOT NULL DEFAULT '',
+  notification_status VARCHAR(16) NOT NULL DEFAULT 'DISABLED',
+  CONSTRAINT fk_workflow_enquiry FOREIGN KEY (enquiry_id) REFERENCES enquiries(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -35,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = {EnquiryController.class, AuthController.class},
     properties = "spring.config.location=classpath:/application-test.yml")
-@Import({SecurityConfig.class, JwtService.class})
+@Import({SecurityConfig.class, JwtService.class, com.fusioninnovation.service.EnquiryWorkflowService.class})
 class ApiWebMvcTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
@@ -44,10 +44,20 @@ class ApiWebMvcTest {
     @Autowired ApplicationContext context;
     @MockBean EnquiryRepository enquiries;
     @MockBean AdminUserRepository users;
+    @MockBean com.fusioninnovation.repo.EnquiryWorkflowRepository workflows;
+    @MockBean com.fusioninnovation.service.EnquiryNotifier notifier;
     private static final AtomicInteger CLIENTS = new AtomicInteger();
     private String ip;
 
-    @BeforeEach void freshClient() { ip = "192.0.2." + CLIENTS.incrementAndGet(); }
+    @BeforeEach void freshClient() {
+        ip = "192.0.2." + CLIENTS.incrementAndGet();
+        when(enquiries.save(any())).thenAnswer(call -> {
+            Enquiry e = call.getArgument(0);
+            org.springframework.test.util.ReflectionTestUtils.setField(e, "id", 1L);
+            return e;
+        });
+        when(notifier.notify(any())).thenReturn(com.fusioninnovation.model.EnquiryWorkflow.NotificationStatus.DISABLED);
+    }
 
     private MockHttpServletRequestBuilder submit(String path, Object body) throws Exception {
         return post(path).with(r -> { r.setRemoteAddr(ip); return r; })
@@ -59,6 +69,75 @@ class ApiWebMvcTest {
             "service", " Design ", "message", " Please contact me. "));
     }
 
+    @Test void patchSecurityAndCors() throws Exception {
+        mvc.perform(patch("/api/admin/enquiries/1").contentType("application/json").content("{}"))
+            .andExpect(status().isForbidden());
+        mvc.perform(patch("/api/admin/enquiries/1").with(user("reader").roles("USER"))
+            .contentType("application/json").content("{}" )).andExpect(status().isForbidden());
+        mvc.perform(options("/api/admin/enquiries/1").header("Origin", "https://client.example")
+            .header("Access-Control-Request-Method", "PATCH").header("Access-Control-Request-Headers", "Authorization"))
+            .andExpect(status().isOk());
+        verifyNoInteractions(enquiries, workflows);
+    }
+
+    @Test void patchLegacyRowAndClearFollowUp() throws Exception {
+        Enquiry e = new Enquiry("Alice", "a@example.com", "Careers", "hello there");
+        org.springframework.test.util.ReflectionTestUtils.setField(e, "id", 7L);
+        when(enquiries.findById(7L)).thenReturn(Optional.of(e));
+        mvc.perform(patch("/api/admin/enquiries/7").with(user("admin").roles("ADMIN"))
+            .contentType("application/json").content("{\"status\":\"CONTACTED\",\"followUpAt\":\"2026-12-20T12:00:00Z\",\"notes\":\"Called\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.kind").value("CAREERS"))
+            .andExpect(jsonPath("$.status").value("CONTACTED"))
+            .andExpect(jsonPath("$.followUpAt").value("2026-12-20T12:00:00Z"))
+            .andExpect(jsonPath("$.notes").value("Called"));
+        var saved = org.mockito.ArgumentCaptor.forClass(com.fusioninnovation.model.EnquiryWorkflow.class);
+        verify(workflows).save(saved.capture());
+        when(workflows.findById(7L)).thenReturn(Optional.of(saved.getValue()));
+        mvc.perform(patch("/api/admin/enquiries/7").with(user("admin").roles("ADMIN"))
+            .contentType("application/json").content("{\"followUpAt\":null,\"notes\":\"\"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.followUpAt").isEmpty())
+            .andExpect(jsonPath("$.notes").value("" )).andExpect(jsonPath("$.status").value("CONTACTED"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"status\":\"BAD\"}", "{\"status\":null}", "{\"notes\":null}",
+        "{\"followUpAt\":\"tomorrow\"}", "{\"followUpAt\":123}", "{\"kind\":\"SUPPORT\"}", "[]"})
+    void invalidPatch(String body) throws Exception {
+        mvc.perform(patch("/api/admin/enquiries/1").with(user("admin").roles("ADMIN"))
+            .contentType("application/json").content(body)).andExpect(status().isBadRequest());
+        verifyNoInteractions(enquiries, workflows);
+    }
+
+    @Test void missingPatchReturns404AndLongNotesRejected() throws Exception {
+        mvc.perform(patch("/api/admin/enquiries/99").with(user("admin").roles("ADMIN"))
+            .contentType("application/json").content("{}" )).andExpect(status().isNotFound());
+        mvc.perform(patch("/api/admin/enquiries/1").with(user("admin").roles("ADMIN"))
+            .contentType("application/json").content(json.writeValueAsString(Map.of("notes", "x".repeat(5001)))))
+            .andExpect(status().isBadRequest());
+        verify(workflows, never()).save(any());
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"SALES", "CAREERS", "SUPPORT"})
+    void kindIsPersisted(String kind) throws Exception {
+        var body = validEnquiry(); body.put("kind", kind);
+        mvc.perform(submit("/api/enquiries", body)).andExpect(status().isCreated());
+        var saved = org.mockito.ArgumentCaptor.forClass(com.fusioninnovation.model.EnquiryWorkflow.class);
+        verify(workflows).save(saved.capture());
+        assertThat(saved.getValue().getKind().name()).isEqualTo(kind);
+    }
+
+    @Test void failedMailStillReturnsReceivedAndTracksFailure() throws Exception {
+        var w = new com.fusioninnovation.model.EnquiryWorkflow(1L, com.fusioninnovation.model.EnquiryWorkflow.Kind.SALES);
+        when(workflows.findById(1L)).thenReturn(Optional.of(w));
+        when(notifier.notify(any())).thenReturn(com.fusioninnovation.model.EnquiryWorkflow.NotificationStatus.FAILED);
+        mvc.perform(submit("/api/enquiries", validEnquiry())).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("received"));
+        assertThat(w.getNotificationStatus()).isEqualTo(com.fusioninnovation.model.EnquiryWorkflow.NotificationStatus.FAILED);
+        var order = inOrder(enquiries, workflows, notifier);
+        order.verify(enquiries).save(any());
+        order.verify(workflows).save(any());
+        order.verify(notifier).notify(any());
+    }
     @Test void contextHasNoDatabaseOrSeeder() {
         assertThat(context.getBeansOfType(DataSource.class)).isEmpty();
         assertThat(context.getBeansOfType(jakarta.persistence.EntityManagerFactory.class)).isEmpty();
@@ -74,6 +153,9 @@ class ApiWebMvcTest {
         assertThat(saved.getValue().getEmail()).isEqualTo("alice@example.com");
         assertThat(saved.getValue().getService()).isEqualTo("Design");
         assertThat(saved.getValue().getMessage()).isEqualTo("Please contact me.");
+        var workflow = org.mockito.ArgumentCaptor.forClass(com.fusioninnovation.model.EnquiryWorkflow.class);
+        verify(workflows).save(workflow.capture());
+        assertThat(workflow.getValue().getKind()).isEqualTo(com.fusioninnovation.model.EnquiryWorkflow.Kind.SALES);
     }
 
     static Stream<Map<String, String>> invalidEnquiries() {
@@ -82,7 +164,7 @@ class ApiWebMvcTest {
             new String[]{"email", "x".repeat(140) + "@example.com"},
             new String[]{"service", ""}, new String[]{"service", "x".repeat(61)},
             new String[]{"message", "abcd"}, new String[]{"message", "x".repeat(2001)},
-            new String[]{"message", "     "}).map(pair -> {
+            new String[]{"message", "     "}, new String[]{"kind", "OTHER"}).map(pair -> {
                 var body = validEnquiry(); body.put(pair[0], pair[1]); return body;
             });
     }
@@ -101,7 +183,7 @@ class ApiWebMvcTest {
     }
 
     @Test void repositoryFailureDoesNotLeakDetails() throws Exception {
-        when(enquiries.save(any())).thenThrow(new IllegalStateException("private database details"));
+        doThrow(new IllegalStateException("private database details")).when(enquiries).save(any());
         mvc.perform(submit("/api/enquiries", validEnquiry())).andExpect(status().isInternalServerError())
             .andExpect(content().json("{\"error\":\"Something went wrong. Please try again.\"}"));
     }
@@ -124,7 +206,8 @@ class ApiWebMvcTest {
         String bearer = "Bearer " + jwt.create("admin");
         when(enquiries.findTop500ByOrderByIdDesc()).thenReturn(List.of(new Enquiry("Alice", "a@example.com", "Design", "Hello there")));
         mvc.perform(get("/api/admin/enquiries").header("Authorization", bearer)).andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].name").value("Alice"));
+            .andExpect(jsonPath("$[0].name").value("Alice"))
+            .andExpect(jsonPath("$[0].kind").value("SALES")).andExpect(jsonPath("$[0].status").value("NEW"));
         when(enquiries.existsById(1L)).thenReturn(true);
         mvc.perform(delete("/api/admin/enquiries/1").header("Authorization", bearer)).andExpect(status().isNoContent());
         mvc.perform(delete("/api/admin/enquiries/2").header("Authorization", bearer)).andExpect(status().isNoContent());

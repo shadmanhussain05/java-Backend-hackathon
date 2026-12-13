@@ -53,6 +53,17 @@ describe('API and authentication', () => {
     req.flush(null, { status: 204, statusText: 'No Content' });
   });
 
+  it('updates workflow details with the admin token', () => {
+    auth.token.set('test-token');
+    const update = {status:'CONTACTED' as const, followUpAt:null, notes:'Discovery call requested'};
+    api.updateEnquiry(42, update).subscribe();
+    const req = http.expectOne('/api/admin/enquiries/42');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.headers.get('Authorization')).toBe('Bearer test-token');
+    expect(req.request.body).toEqual(update);
+    req.flush({id:42,...update});
+  });
+
   it('never sends the admin token on public enquiries', () => {
     auth.token.set('test-token');
     api.sendEnquiry({ name: 'Test', email: 'test@example.com', service: 'Support', message: 'Help please' }).subscribe();

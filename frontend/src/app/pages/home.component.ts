@@ -87,6 +87,7 @@ import { CORE } from '../content';
           <a class="practice" [routerLink]="p.path"><div class="service-number">0{{ $index + 1 }} <span aria-hidden="true">↗</span></div><div class="practice-body"><h3>{{p.title}}</h3><p>{{p.description}}</p><span class="text-link">Explore service <span aria-hidden="true">→</span></span></div></a>
         }
       </div>
+      <p><a class="text-link" routerLink="/engagements">Explore service offers &amp; illustrative engagement examples →</a></p>
       <details class="service-directory"><summary>Explore all support capabilities</summary>
         <div class="search"><input placeholder="Search services" aria-label="Search services" (input)="q.set($any($event.target).value)"><span>Search</span></div>
         <div class="grid">@for (c of filtered(); track c.h) {<div class="card"><h3>{{c.h}}</h3><p>{{c.p}}</p></div>} @empty {<p>No matching services. <a routerLink="/contact">Talk to us</a>.</p>}</div>
